@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'jp.kusuri.nojikan'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'jp.kusuri.nojikan'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    sourceSets {
+        main.assets.srcDir(layout.buildDirectory.dir('generated/web-assets'))
+    }
+}
+
+tasks.register('copyWebAssets', Copy) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.svg', 'icon-512.svg'
+    }
+    into(layout.buildDirectory.dir('generated/web-assets'))
+}
+
+tasks.named('preBuild').configure {
+    dependsOn tasks.named('copyWebAssets')
+}
+
